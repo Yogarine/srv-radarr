@@ -1,0 +1,29 @@
+services:
+  radarr:
+    image: linuxserver/radarr:latest
+    container_name: radarr
+    labels:
+      traefik.enable:                                        'true'
+      traefik.docker.network:                                "${TRAEFIK_NETWORK:-traefik}"
+      traefik.http.routers.radarr.rule:                      "${TRAEFIK_RULE:-Host(`radarr.localhost`)}"
+      traefik.http.services.radarr.loadbalancer.server.port: '7878'
+    environment:
+      PUID: "${PUID:-911}"
+      PGID: "${PGID:-911}"
+      TZ:   "${TZ:-Etc/UTC}"
+    volumes:
+      - type:   bind
+        source: ./config
+        target: /config
+        bind:   { create_host_path: true }
+      - type:   bind
+        source: "${RADARR_DATA_DIR:-./data}"
+        target: /data
+        bind:   { create_host_path: true }
+    networks:
+      traefik:
+    restart: unless-stopped
+
+networks:
+  traefik:
+    name: "${TRAEFIK_NETWORK:-traefik}"
